@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import ProfileHeader from '../components/ProfileHeader.astro';
 import LinkCard from '../components/LinkCard.astro';
 import Icon from '../components/Icon.astro';
+import ShareModal from '../components/ShareModal.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import { getEntry, render } from 'astro:content';
 import { siteConfig } from '../site.config';
@@ -18,20 +19,25 @@ if (!profile) throw new Error('Missing profile content: src/content/profile.md')
 
 const { data: frontmatter } = profile;
 const { Content } = await render(profile);
-const pageMetadata = {
+const tabMetadata = {
   links: {
+    path: '/',
     title: siteConfig.title,
     description: siteConfig.description,
   },
   about: {
+    path: '/about/',
     title: `About — ${siteConfig.title}`,
     description: `Learn about ${frontmatter.name}, his background, skills, and work.`,
   },
   hardware: {
+    path: '/hardware/',
     title: `Hardware — ${siteConfig.title}`,
     description: `Explore ${frontmatter.name}'s computers, servers, and hardware setup.`,
   },
-}[initialTab];
+} as const;
+const pageMetadata = tabMetadata[initialTab];
+const initialUrl = new URL(pageMetadata.path, siteConfig.url).href;
 const { groups, hardware, skills, socials, whatIDo } = frontmatter;
 
 // Identify multi-item computer/server builds that can be collapsible
@@ -56,7 +62,8 @@ const isCollapsibleCategory = (cat: string) => {
       status={frontmatter.status}
       socials={frontmatter.socials}
     >
-      <div slot="actions" class="flex items-center">
+      <div slot="actions" class="flex items-center gap-2">
+        <ShareModal title={pageMetadata.title} url={initialUrl} />
         <ThemeToggle />
       </div>
     </ProfileHeader>
@@ -66,9 +73,11 @@ const isCollapsibleCategory = (cat: string) => {
       <a
         id="tab-links"
         href="/"
+        data-tab-title={tabMetadata.links.title}
+        data-tab-description={tabMetadata.links.description}
         aria-current={initialTab === "links" ? "page" : undefined}
         class:list={[
-          "tab-btn pb-3 text-sm -mb-px transition-colors cursor-pointer border-b-2",
+          "tab-btn pb-3 text-sm -mb-px transition-colors cursor-pointer border-b-2 rounded-t-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-600 dark:focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#fafafa] dark:focus-visible:ring-offset-[#0c0c0e]",
           initialTab === 'links'
             ? "active font-medium text-zinc-900 dark:text-white border-zinc-900 dark:border-white"
             : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-300 border-transparent"
@@ -80,9 +89,11 @@ const isCollapsibleCategory = (cat: string) => {
       <a
         id="tab-about"
         href="/about/"
+        data-tab-title={tabMetadata.about.title}
+        data-tab-description={tabMetadata.about.description}
         aria-current={initialTab === "about" ? "page" : undefined}
         class:list={[
-          "tab-btn pb-3 text-sm -mb-px transition-colors cursor-pointer border-b-2",
+          "tab-btn pb-3 text-sm -mb-px transition-colors cursor-pointer border-b-2 rounded-t-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-600 dark:focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#fafafa] dark:focus-visible:ring-offset-[#0c0c0e]",
           initialTab === 'about'
             ? "active font-medium text-zinc-900 dark:text-white border-zinc-900 dark:border-white"
             : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-300 border-transparent"
@@ -94,9 +105,11 @@ const isCollapsibleCategory = (cat: string) => {
       <a
         id="tab-hardware"
         href="/hardware/"
+        data-tab-title={tabMetadata.hardware.title}
+        data-tab-description={tabMetadata.hardware.description}
         aria-current={initialTab === "hardware" ? "page" : undefined}
         class:list={[
-          "tab-btn pb-3 text-sm -mb-px transition-colors cursor-pointer border-b-2",
+          "tab-btn pb-3 text-sm -mb-px transition-colors cursor-pointer border-b-2 rounded-t-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-600 dark:focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#fafafa] dark:focus-visible:ring-offset-[#0c0c0e]",
           initialTab === 'hardware'
             ? "active font-medium text-zinc-900 dark:text-white border-zinc-900 dark:border-white"
             : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-300 border-transparent"
@@ -230,7 +243,7 @@ const isCollapsibleCategory = (cat: string) => {
                     href={social.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="group flex items-center justify-between p-3.5 rounded-xl bg-zinc-50/70 dark:bg-[#18181b]/70 border border-zinc-200/70 dark:border-zinc-800/80 hover:border-zinc-400 dark:hover:border-zinc-600 hover:bg-white dark:hover:bg-zinc-800/80 transition-all cursor-pointer"
+                    class="group flex items-center justify-between p-3.5 rounded-xl bg-zinc-50/70 dark:bg-[#18181b]/70 border border-zinc-200/70 dark:border-zinc-800/80 hover:border-zinc-400 dark:hover:border-zinc-600 hover:bg-white dark:hover:bg-zinc-800/80 transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-600 dark:focus-visible:ring-indigo-400 cursor-pointer"
                   >
                     <div class="flex items-center gap-3 min-w-0">
                       <div class="shrink-0 flex items-center justify-center w-8 h-8 rounded-lg bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200/60 dark:border-zinc-700/60 shadow-2xs group-hover:scale-105 transition-transform">
@@ -258,7 +271,7 @@ const isCollapsibleCategory = (cat: string) => {
         <div class="mt-8 pt-6 border-t border-zinc-200/80 dark:border-zinc-800/80 flex items-center justify-between">
           <a
             href="/"
-            class="back-to-links text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white hover:underline inline-flex items-center gap-1 cursor-pointer"
+            class="back-to-links text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white hover:underline inline-flex items-center gap-1 rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-600 dark:focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#121215] cursor-pointer"
           >
             ← Back to home
           </a>
@@ -386,7 +399,7 @@ const isCollapsibleCategory = (cat: string) => {
       <div class="pt-3">
         <a
           href="/"
-          class="back-to-links text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white hover:underline inline-flex items-center gap-1 cursor-pointer"
+          class="back-to-links text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white hover:underline inline-flex items-center gap-1 rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-600 dark:focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#fafafa] dark:focus-visible:ring-offset-[#0c0c0e] cursor-pointer"
         >
           ← Back to home
         </a>
@@ -404,8 +417,11 @@ const isCollapsibleCategory = (cat: string) => {
     const panelAbout = document.getElementById('panel-about');
     const panelHardware = document.getElementById('panel-hardware');
     const backButtons = document.querySelectorAll('.back-to-links');
+    const nav = tabLinks?.closest('nav');
 
     if (!tabLinks || !tabAbout || !tabHardware || !panelLinks || !panelAbout || !panelHardware) return;
+    if (nav?.dataset.bound === 'true') return;
+    if (nav) nav.dataset.bound = 'true';
 
     const tabs = [
       { name: 'links', path: '/', tab: tabLinks, panel: panelLinks },
@@ -418,11 +434,33 @@ const isCollapsibleCategory = (cat: string) => {
 
     const normalizePath = (p) => (p.endsWith('/') ? p : p + '/');
 
-    const updateCanonical = (path) => {
-      const url = new URL(path, window.location.origin).href;
+    const updateMetadata = (selected) => {
+      const url = new URL(selected.path, window.location.origin).href;
+      const title = selected.tab.dataset.tabTitle;
+      const description = selected.tab.dataset.tabDescription;
+
+      if (title) {
+        document.title = title;
+        document.querySelector('meta[property="og:title"]')?.setAttribute('content', title);
+        document.querySelector('meta[property="og:image:alt"]')?.setAttribute('content', title);
+        document.querySelector('meta[name="twitter:title"]')?.setAttribute('content', title);
+      }
+
+      if (description) {
+        document.querySelector('meta[name="description"]')?.setAttribute('content', description);
+        document.querySelector('meta[property="og:description"]')?.setAttribute('content', description);
+        document.querySelector('meta[name="twitter:description"]')?.setAttribute('content', description);
+      }
+
       document.querySelector('link[rel="canonical"]')?.setAttribute('href', url);
       document.querySelector('meta[property="og:url"]')?.setAttribute('content', url);
       document.querySelector('meta[name="twitter:url"]')?.setAttribute('content', url);
+
+      const shareBtn = document.querySelector('[data-share-btn]');
+      if (shareBtn) {
+        shareBtn.setAttribute('data-url', url);
+        if (title) shareBtn.setAttribute('data-title', title);
+      }
     };
 
     const showTab = (selectedName, updateUrl = 'push') => {
@@ -446,7 +484,7 @@ const isCollapsibleCategory = (cat: string) => {
         if (updateUrl === 'replace') history.replaceState(null, '', selected.path);
         else history.pushState(null, '', selected.path);
       }
-      updateCanonical(selected.path);
+      updateMetadata(selected);
       return selected;
     };
 
