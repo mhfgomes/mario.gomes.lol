@@ -93,6 +93,11 @@ groups:
         description: "Come and say hello to me."
         icon: "instagram"
 
+      - title: "Photography"
+        url: "https://photos.gomes.lol/"
+        description: "My photo gallery."
+        icon: "camera"
+
 # Owned Hardware / Daily Drivers
 hardware:
   - category: "Laptops"
@@ -250,3 +255,5 @@ skills:
 ---
 
 Software engineer based in Portugal, building fast web applications, native desktop tools, and open-source software with zero bloat and privacy-first design.
+
+I recently took up photography and share my photos at [photos.gomes.lol](https://photos.gomes.lol/).
